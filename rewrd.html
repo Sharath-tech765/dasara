@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Progress Reward Demo</title>
+  <style>
+    body { display:flex; align-items:center; justify-content:center; height:100vh; font-family:sans-serif; background:#f5f5f5; }
+    .container { width:600px; height:500px; border:2px solid #333; display:flex; flex-direction:column; background:white; border-radius:20px; overflow:hidden; }
+    .top { height:40%; display:flex; padding:10px; background:#fc031c; color:white; }
+    .left-block { width:30%; display:flex; align-items:center; justify-content:center; }
+    .square img { width:130px; height:130px; }
+    .right-blocks { width:70%; display:flex; flex-direction:column; justify-content:center; padding-left:10px; }
+    .bottom { height:60%; background:#ecf0f1; padding:20px; border-top:2px solid #888; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .progress-wrapper { display:flex; align-items:center; gap:15px; margin-bottom:20px; width:100%; max-width:520px; }
+    .progress-container { flex-grow:1; height:25px; background:#e0e0e0; border-radius:20px; border:2px solid #333; overflow:hidden; }
+    .progress-bar { height:100%; width:0%; background:#4caf50; transition:width 0.2s; }
+    .reward-image { width:30px; height:30px; display:none; }
+    button { margin-top:auto; padding:10px 20px; font-size:16px; cursor:pointer; border:none; background:#fc031c; color:white; border-radius:5px; }
+    button:hover { background:#4caf50; }
+
+    /* 🎁 Final Reward Popup */
+    #finalReward {
+      display:none;
+      position:fixed;
+      top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.5);
+      justify-content:center;
+      align-items:center;
+      z-index:1000;
+    }
+    #finalReward .box {
+      background:#4caf50;
+      padding:15px 25px;
+      border-radius:12px;
+      text-align:center;
+      font-size:18px;
+      color:white;
+      width:220px;
+      transform:scale(0.5);
+      opacity:0;
+      animation: popupZoom 0.6s forwards;
+    }
+    #finalReward img { width:70px; margin:10px 0; }
+    #finalReward button {
+      margin-top:8px;
+      padding:6px 14px;
+      border:none;
+      background:#fff;
+      color:#4caf50;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:bold;
+    }
+    #finalReward button:hover { background:#ddd; }
+
+    /* ✨ Zoom Animation */
+    @keyframes popupZoom {
+      from { transform:scale(0.5); opacity:0; }
+      to { transform:scale(1); opacity:1; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top">
+    <div class="left-block">
+      <div class="square"><img src="ai.jpg" alt="aa"></div>
+    </div>
+    <div class="right-blocks">
+      <h2>ವಿನಾಯಕ ಚತುರ್ಥಿ ಹಬ್ಬದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು!</h2>
+      <h4>"ಶ್ರೀ ಗಣೇಶನು ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಸಂತೋಷ, ಸಮೃದ್ಧಿ ಮತ್ತು ಯಶಸ್ಸನ್ನು ತರಲಿ."</h4>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="progress-wrapper">
+      <div class="progress-container"><div class="progress-bar" id="bar1"></div></div>
+      <img src="https://cdn-icons-png.flaticon.com/512/190/190411.png" class="reward-image" id="reward1">
+    </div>
+    <div class="progress-wrapper">
+      <div class="progress-container"><div class="progress-bar" id="bar2"></div></div>
+      <img src="https://cdn-icons-png.flaticon.com/512/190/190411.png" class="reward-image" id="reward2">
+    </div>
+    <div class="progress-wrapper">
+      <div class="progress-container"><div class="progress-bar" id="bar3"></div></div>
+      <img src="https://cdn-icons-png.flaticon.com/512/190/190411.png" class="reward-image" id="reward3">
+    </div>
+    <div class="progress-wrapper">
+      <div class="progress-container"><div class="progress-bar" id="bar4"></div></div>
+      <img src="https://cdn-icons-png.flaticon.com/512/190/190411.png" class="reward-image" id="reward4">
+    </div>
+    <button id="startBtn">Go spin</button>
+  </div>
+</div>
+
+<!-- 🎁 Final Reward Popup -->
+<div id="finalReward">
+  <div class="box">
+    🎉 Congratulations! 🎁
+    <br>
+    You unlocked your reward!
+    <br><br>
+    <img src="https://cdn-icons-png.flaticon.com/512/3159/3159066.png">
+    <br>
+    <button onclick="document.getElementById('finalReward').style.display='none'">Close</button>
+  </div>
+</div>
+
+<!-- Sounds -->
+<audio id="tickSound">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_97759c6742.mp3" type="audio/mp3">
+</audio>
+<audio id="spinSound">
+  <source src="https://cdn.pixabay.com/audio/2022/11/03/audio_c9d63944d4.mp3" type="audio/mp3">
+</audio>
+
+<script>
+  const progressBars = [
+    document.getElementById('bar1'),
+    document.getElementById('bar2'),
+    document.getElementById('bar3'),
+    document.getElementById('bar4'),
+  ];
+  const rewardImages = [
+    document.getElementById('reward1'),
+    document.getElementById('reward2'),
+    document.getElementById('reward3'),
+    document.getElementById('reward4'),
+  ];
+  const tickSound = document.getElementById('tickSound');
+  const spinSound = document.getElementById('spinSound');
+  let intervals = [];
+
+  function resetAll() {
+    intervals.forEach(clearInterval);
+    intervals = [];
+    progressBars.forEach((bar, i) => {
+      bar.style.width = '0%';
+      rewardImages[i].style.display = 'none';
+    });
+    document.getElementById('finalReward').style.display = 'none';
+  }
+
+  function fillBar(bar, rewardImg, callback) {
+    let width = 0;
+    const intervalId = setInterval(() => {
+      width++;
+      bar.style.width = width + '%';
+      if (width === 100) {
+        rewardImg.style.display = 'inline-block';
+        tickSound.currentTime = 0;
+        tickSound.play();
+        clearInterval(intervalId);
+        callback();
+      }
+    }, 20);
+    intervals.push(intervalId);
+  }
+
+  function startProgress(index = 0) {
+    if (index === 0) resetAll();
+    if (index >= progressBars.length) {
+      // 🎁 Show reward popup
+      const popup = document.getElementById('finalReward');
+      popup.style.display = 'flex';
+      // restart animation
+      const box = popup.querySelector('.box');
+      box.style.animation = 'none';
+      void box.offsetWidth; // reflow trick
+      box.style.animation = 'popupZoom 0.6s forwards';
+      return;
+    }
+    fillBar(progressBars[index], rewardImages[index], () => startProgress(index + 1));
+  }
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    spinSound.currentTime = 0;
+    spinSound.play();
+    startProgress(0);
+  });
+</script>
+</body>
+</html>
